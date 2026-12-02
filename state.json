@@ -1,6 +1,6 @@
 {
- "last_change": "30.11.2026, 15:54",
- "total_parsed": 183,
+ "last_change": "02.12.2026, 08:33",
+ "total_parsed": 185,
  "events": {
   "zf700790@thws-stundenplan.local": {
    "hash": "0b2dd5e780b9b358f9185746893d3e8d92853a5e",
@@ -146,22 +146,31 @@
    "room": "H.1.3",
    "lecturer": "Heß"
   },
-  "zf707270@thws-stundenplan.local": {
-   "hash": "526ec5640009b6755917f7582db48f0e1e224db2",
+  "zf740948@thws-stundenplan.local": {
+   "hash": "9f689ddf81100aefd1d06b06a345887a871f68f8",
    "sequence": 0,
-   "dtstamp": "20260915T194545Z",
+   "dtstamp": "20261202T073307Z",
+   "label": "Di 08.12.2026 08:15–09:45 · SU IT-Projektmanagement [BWI]",
+   "calendar": "THWS – Extras",
+   "room": "I.3.24",
+   "lecturer": "Heß"
+  },
+  "zf740951@thws-stundenplan.local": {
+   "hash": "ac7d932f1cbd7d745cf44799f77493269fc831ba",
+   "sequence": 0,
+   "dtstamp": "20261202T073307Z",
    "label": "Di 08.12.2026 10:00–11:30 · SU IT-Projektmanagement [BWI]",
    "calendar": "THWS – Extras",
-   "room": "H.1.3",
-   "lecturer": "Wedlich"
+   "room": "I.3.24",
+   "lecturer": "Heß"
   },
-  "zf717005@thws-stundenplan.local": {
-   "hash": "8d2baf1763836ab6e837c292f3381b19f8b63967",
+  "zf740953@thws-stundenplan.local": {
+   "hash": "6e93a9f541c666962414686448129a7fd4d9410c",
    "sequence": 0,
-   "dtstamp": "20260915T194545Z",
+   "dtstamp": "20261202T073307Z",
    "label": "Di 08.12.2026 11:45–13:15 · SU IT-Projektmanagement [BWI]",
    "calendar": "THWS – Extras",
-   "room": "H.1.3",
+   "room": "I.3.24",
    "lecturer": "Heß"
   },
   "zf707271@thws-stundenplan.local": {
