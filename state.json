@@ -1,21 +1,12 @@
 {
- "last_change": "14.12.2026, 10:50",
- "total_parsed": 120,
+ "last_change": "16.12.2026, 05:38",
+ "total_parsed": 119,
  "events": {
   "zf700792@thws-stundenplan.local": {
    "hash": "0a7545d3429bb2c1a31e3ce89094da1eb940e0e4",
    "sequence": 0,
    "dtstamp": "20260915T194545Z",
    "label": "Di 15.12.2026 10:00–13:15 · S Tools für Business Software [BWI]",
-   "calendar": "THWS – Meine Kurse",
-   "room": "I.2.18",
-   "lecturer": "Hennermann"
-  },
-  "zf700793@thws-stundenplan.local": {
-   "hash": "edc1526fe41ac6cf0e3491156961f2c6e92f7b0a",
-   "sequence": 0,
-   "dtstamp": "20260915T194545Z",
-   "label": "Di 22.12.2026 10:00–13:15 · S Tools für Business Software [BWI]",
    "calendar": "THWS – Meine Kurse",
    "room": "I.2.18",
    "lecturer": "Hennermann"
@@ -93,21 +84,21 @@
    "lecturer": "Heß"
   },
   "zf707272@thws-stundenplan.local": {
-   "hash": "bf6cf999b79482fb710b2a2e016e920a66ff9c36",
-   "sequence": 0,
-   "dtstamp": "20260915T194545Z",
+   "hash": "ea2342766c158234e3b58f066870fb5b84f80f31",
+   "sequence": 1,
+   "dtstamp": "20261216T043851Z",
    "label": "Di 22.12.2026 10:00–11:30 · SU IT-Projektmanagement [BWI]",
    "calendar": "THWS – Extras",
-   "room": "H.1.3",
+   "room": "SHL",
    "lecturer": "Wedlich"
   },
   "zf717007@thws-stundenplan.local": {
-   "hash": "221a86593009525718f5e6b5d4bcde6eebc09e06",
-   "sequence": 0,
-   "dtstamp": "20260915T194545Z",
+   "hash": "6ef14dffaad3a010e85c436b4009084fd211aacf",
+   "sequence": 1,
+   "dtstamp": "20261216T043851Z",
    "label": "Di 22.12.2026 11:45–13:15 · SU IT-Projektmanagement [BWI]",
    "calendar": "THWS – Extras",
-   "room": "H.1.3",
+   "room": "SHL",
    "lecturer": "Heß"
   },
   "zf707273@thws-stundenplan.local": {
