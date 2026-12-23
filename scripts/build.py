@@ -11,10 +11,13 @@ Ablauf:
 """
 import hashlib
 import html
+import http.client
 import json
 import os
 import sys
+import time
 import tomllib
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -44,13 +47,50 @@ UID_DOMAIN = "thws-stundenplan.local"
 # unvollstaendig), soll der Lauf abbrechen statt den Kalender zu leeren.
 MIN_SHARE_OF_PREVIOUS = 0.5
 
+# Short THWS outages are normal and must not fail the run. Waits (seconds)
+# between download attempts; one more attempt than there are waits.
+RETRY_WAITS = [15, 45]
+FETCH_TIMEOUT = 30
+
+# Once an outage lasts this long, the run fails so that GitHub sends a mail.
+# Otherwise the calendar could go stale without anyone noticing. Set below
+# 24 h because GitHub starts scheduled runs up to a few hours late.
+MAX_OUTAGE = timedelta(hours=20)
+
+
+class SourceUnavailable(Exception):
+    """The THWS server is temporarily unreachable."""
+
 
 # ── Hilfsfunktionen ──────────────────────────────────────────────────
 
 def fetch(url):
+    """Downloads a plan and retries transient failures.
+
+    Permanent errors such as a 404 (plan renamed) are raised immediately:
+    retrying cannot fix them, config.toml has to be corrected.
+    """
+    if not url.startswith("https://"):
+        raise ValueError(f"Ungültige URL in config.toml: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": "thws-kalender/1.0"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read().decode("utf-8", errors="replace")
+    attempts = len(RETRY_WAITS) + 1
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT) as response:
+                return response.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as error:
+            if error.code != 429 and error.code < 500:
+                raise
+            failure = error
+        except http.client.InvalidURL:
+            raise
+        except (OSError, http.client.HTTPException) as error:
+            # OSError covers URLError, timeouts and dropped connections
+            failure = error
+        print(f"  Versuch {attempt + 1}/{attempts} fehlgeschlagen: {failure}")
+        if attempt < len(RETRY_WAITS):
+            time.sleep(RETRY_WAITS[attempt])
+    raise SourceUnavailable(f"{url}: {failure}")
 
 
 def event_hash(event):
@@ -212,7 +252,29 @@ footer {{ margin-top:36px; color:var(--mut); font-size:12px; }}
 
 # ── Hauptlauf ────────────────────────────────────────────────────────
 
-def main():
+def write_state(state):
+    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1),
+                          encoding="utf-8")
+
+
+def handle_outage(previous, error, now):
+    """Keeps the published calendar; fails only if the outage lasts too long.
+
+    The start of the outage is stored in state.json because every run
+    begins on a fresh machine. The next successful run drops it again.
+    """
+    if not previous:
+        raise SystemExit(f"Abbruch: THWS nicht erreichbar und noch kein Stand vorhanden ({error})")
+    since = previous.get("outage_since") or now.isoformat()
+    if now - datetime.fromisoformat(since) >= MAX_OUTAGE:
+        raise SystemExit(f"Abbruch: THWS seit {since} nicht erreichbar ({error})")
+    write_state({**previous, "outage_since": since})
+    print(f"::warning title=THWS nicht erreichbar::Kalender bleibt unverändert, "
+          f"nächster Versuch beim nächsten Lauf ({error})")
+
+
+def main(now=None):
+    now = now or datetime.now(timezone.utc)
     config = tomllib.loads((ROOT / "config.toml").read_text(encoding="utf-8"))
     DOCS.mkdir(exist_ok=True)
 
@@ -225,7 +287,12 @@ def main():
     all_events = []
     for source in config["sources"]:
         print(f"Lade {source['name']} …")
-        events = parse_plan(fetch(source["url"]), source["name"])
+        try:
+            page = fetch(source["url"])
+        except SourceUnavailable as error:
+            handle_outage(previous, error, now)
+            return
+        events = parse_plan(page, source["name"])
         print(f"  {len(events)} Termine")
         all_events.extend(events)
 
@@ -302,13 +369,9 @@ def main():
     if has_changes or not old_events:
         last_change = now_local().strftime("%d.%m.%Y, %H:%M")
 
-    STATE_FILE.write_text(
-        json.dumps({"last_change": last_change,
-                    "total_parsed": len(all_events),
-                    "events": current},
-                   ensure_ascii=False, indent=1),
-        encoding="utf-8",
-    )
+    write_state({"last_change": last_change,
+                 "total_parsed": len(all_events),
+                 "events": current})
     (DOCS / "index.html").write_text(
         render_index(config, calendars, conflicts, last_change), encoding="utf-8"
     )

@@ -21,6 +21,7 @@ sked-HTML (2 Pläne)  →  Parser  →  .ics-Dateien auf GitHub Pages
 | `scripts/sked_parser.py` | Liest die sked-HTML-Tabellen aus |
 | `scripts/ics.py` | Baut die iCalendar-Dateien |
 | `scripts/build.py` | Steuert alles, erkennt Änderungen, meldet |
+| `tests/` | Tests für Download und Ausfallverhalten (`pytest`) |
 | `.github/workflows/update.yml` | Der Zeitplan (alle 6 h) |
 | `docs/` | Die `.ics`-Dateien + Übersichtsseite (liegen fertig bei, werden bei jedem Lauf neu geschrieben) |
 | `state.json` | Stand des letzten Laufs, Grundlage für den Änderungsvergleich |
@@ -150,6 +151,8 @@ Zwei Vorteile davon:
   Commit. Jeder Commit in der Historie steht also für eine echte Änderung –
   die **Git-Historie ist dein Änderungsprotokoll**, und du kannst jederzeit
   nachsehen, wann ein Raum gewechselt hat.
+  Einzige Ausnahme: Commits namens „THWS-Ausfallstatus“ markieren Beginn und
+  Ende eines Serverausfalls.
 
 ## Terminkonflikte
 
@@ -164,6 +167,11 @@ geprüft. Treffer landen als Warnung oben auf der Übersichtsseite.
 - **Kalender aktualisiert nicht:** In der Kalender-App unter
   Einstellungen → Accounts → Abonnements das Aktualisierungsintervall
   prüfen. Apple hält sich nur ungefähr an `REFRESH-INTERVAL`.
+- **THWS-Server nicht erreichbar:** Der Lauf versucht es dreimal. Danach
+  endet er mit einer Warnung, der Kalender bleibt auf dem letzten Stand und
+  der Beginn des Ausfalls steht als `outage_since` in `state.json`. Nach
+  rund einem Tag Ausfall (Schwelle: 20 Stunden) schlägt der Lauf fehl und
+  du bekommst eine Mail.
 - **Plan wurde umbenannt:** Wenn die THWS die HTML-Datei umbenennt,
   schlägt der Lauf fehl und du bekommst eine Mail von GitHub. Dann in
   `config.toml` die URL korrigieren.
