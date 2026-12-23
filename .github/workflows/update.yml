@@ -7,7 +7,7 @@ on:
   workflow_dispatch:        # Knopf zum manuellen Auslösen
   push:
     branches: [main]
-    paths: ["config.toml", "scripts/**"]
+    paths: ["config.toml", "scripts/**", "tests/**", ".github/workflows/update.yml"]
 
 permissions:
   contents: write
@@ -21,11 +21,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+
+      # only for code changes, scheduled runs need no extra dependency
+      - name: Tests
+        if: github.event_name == 'push'
+        run: |
+          pip install --quiet pytest
+          pytest -q
 
       - name: Kalender bauen
         env:
@@ -41,7 +48,10 @@ jobs:
           if git diff --staged --quiet; then
             echo "Keine Änderungen."
           else
-            git commit -m "Stundenplan-Update $(date -u '+%Y-%m-%d %H:%M UTC')"
+            subject="Stundenplan-Update"
+            # only state.json changed: start or end of a THWS outage
+            git diff --staged --quiet -- docs && subject="THWS-Ausfallstatus"
+            git commit -m "$subject $(date -u '+%Y-%m-%d %H:%M UTC')"
             # falls du zwischendurch selbst etwas committet hast
             git pull --rebase --autostash
             git push
